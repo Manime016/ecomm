@@ -66,9 +66,8 @@ async def update_product(
     price: Optional[str] = Form(None),
     stock: Optional[str] = Form(None),
     image: Optional[UploadFile] = None,
-    current_user: dict = Depends(protect),
+    current_user: dict = Depends(require_admin),
 ):
-    admin_only(current_user)
     await _check_image(image)
     result = await product_controller.update_product(
         product_id, name, category, description, price, stock, image
