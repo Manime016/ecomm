@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
 
 from controller import product_controller
 from middleware.auth_middleware import protect
-from middleware.admin_middleware import admin_only
+from middleware.admin_middleware import require_admin
 from utils.serializers import serialize_doc
 
 router = APIRouter()
@@ -50,9 +50,8 @@ async def create_product(
     description: str = Form(""),
     stock: int = Form(0),
     image: Optional[UploadFile] = None,
-    current_user: dict = Depends(protect),
+    current_user: dict = Depends(require_admin),
 ):
-    admin_only(current_user)
     await _check_image(image)
     result = await product_controller.create_product(name, price, category, description, stock, image)
     return serialize_doc(result)
@@ -78,8 +77,7 @@ async def update_product(
 
 
 @router.delete("/{product_id}")
-async def delete_product(product_id: str, current_user: dict = Depends(protect)):
-    admin_only(current_user)
+async def delete_product(product_id: str, current_user: dict = Depends(require_admin)):
     result = await product_controller.delete_product(product_id)
     return serialize_doc(result)
 
